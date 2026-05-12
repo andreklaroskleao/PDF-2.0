@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Scanner PDF gratuito, offline, sem login e sem anúncios.">
+  <title>Scan Livre PDF Pro</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/logo.svg" alt="Scan Livre PDF">
+      <div>
+        <strong>Scan Livre PDF Pro</strong>
+        <span>Offline • grátis • sem anúncios</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="installBtn" class="ghost hidden">Instalar app</button>
+      <button id="themeBtn" class="ghost" title="Alternar tema">Tema</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero card">
+      <div>
+        <p class="eyebrow">Scanner PDF privativo</p>
+        <h1>Digitalize, recorte, melhore e gere PDFs direto no seu dispositivo.</h1>
+        <p>As imagens não são enviadas para servidor. Tudo roda no navegador/PWA, ideal para Vercel, celular e desktop.</p>
+      </div>
+      <div class="hero-actions">
+        <button id="startCameraBtn" class="primary">Abrir câmera</button>
+        <label class="secondary file-label">Importar imagens<input id="fileInput" type="file" accept="image/*" multiple></label>
+      </div>
+    </section>
+
+    <section id="cameraPanel" class="camera card hidden">
+      <video id="cameraVideo" playsinline autoplay muted></video>
+      <canvas id="captureCanvas" class="hidden"></canvas>
+      <div class="camera-actions">
+        <button id="captureBtn" class="primary big">Capturar</button>
+        <button id="switchCameraBtn" class="secondary">Virar câmera</button>
+        <button id="stopCameraBtn" class="danger">Fechar</button>
+      </div>
+    </section>
+
+    <section class="settings card">
+      <div class="field wide">
+        <label for="fileNameInput">Nome do PDF</label>
+        <input id="fileNameInput" value="documento-scan" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="qualitySelect">Compressão</label>
+        <select id="qualitySelect">
+          <option value="0.98">Alta qualidade</option>
+          <option value="0.88" selected>Equilibrada</option>
+          <option value="0.72">PDF leve</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pageSizeSelect">Página</label>
+        <select id="pageSizeSelect">
+          <option value="a4" selected>A4 com margem</option>
+          <option value="image">Tamanho da imagem</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="defaultFilterSelect">Filtro padrão</label>
+        <select id="defaultFilterSelect">
+          <option value="document" selected>Documento colorido</option>
+          <option value="sharp">Documento nítido</option>
+          <option value="shadow">Reduzir sombras</option>
+          <option value="gray">Cinza</option>
+          <option value="bw">Preto e branco</option>
+          <option value="original">Original</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="section-head">
+        <div>
+          <h2>Páginas do documento</h2>
+          <p id="pageCounter">Nenhuma página adicionada ainda.</p>
+        </div>
+        <div class="actions-row">
+          <button id="saveProjectBtn" class="secondary">Salvar projeto</button>
+          <button id="exportBtn" class="primary" disabled>Gerar PDF</button>
+          <button id="shareBtn" class="secondary" disabled>Compartilhar</button>
+          <button id="clearBtn" class="danger">Limpar</button>
+        </div>
+      </div>
+      <div id="pagesGrid" class="pages-grid empty"></div>
+    </section>
+
+    <section class="history card">
+      <div class="section-head compact">
+        <div>
+          <h2>Histórico local</h2>
+          <p>Projetos ficam salvos somente neste navegador.</p>
+        </div>
+        <button id="clearHistoryBtn" class="ghost">Limpar histórico</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+  </main>
+
+  <dialog id="editorDialog" class="editor-dialog">
+    <form method="dialog" class="dialog-head">
+      <div>
+        <strong>Ajustar página</strong>
+        <span>Arraste os cantos, gire, escolha o filtro e adicione ao PDF.</span>
+      </div>
+      <button class="ghost">Fechar</button>
+    </form>
+
+    <div class="editor-layout">
+      <div id="cropStage" class="crop-stage">
+        <canvas id="editorCanvas"></canvas>
+        <div id="cropOverlay" class="crop-overlay">
+          <svg id="cropSvg" aria-hidden="true"></svg>
+          <button class="handle" data-point="0" aria-label="Canto superior esquerdo"></button>
+          <button class="handle" data-point="1" aria-label="Canto superior direito"></button>
+          <button class="handle" data-point="2" aria-label="Canto inferior direito"></button>
+          <button class="handle" data-point="3" aria-label="Canto inferior esquerdo"></button>
+          <div id="loupe" class="loupe hidden"></div>
+        </div>
+      </div>
+      <aside class="editor-side">
+        <label>Filtro
+          <select id="filterSelect">
+            <option value="document">Documento colorido</option>
+            <option value="sharp">Documento nítido</option>
+            <option value="shadow">Reduzir sombras</option>
+            <option value="gray">Cinza</option>
+            <option value="bw">Preto e branco</option>
+            <option value="softbw">P&B suave</option>
+            <option value="original">Original</option>
+          </select>
+        </label>
+        <div class="tool-grid">
+          <button id="autoDetectBtn" type="button" class="secondary">Auto bordas</button>
+          <button id="resetCropBtn" type="button" class="secondary">Recorte total</button>
+          <button id="rotateLeftBtn" type="button" class="secondary">Girar -90°</button>
+          <button id="rotateRightBtn" type="button" class="secondary">Girar +90°</button>
+        </div>
+        <button id="previewBtn" type="button" class="secondary full">Atualizar prévia</button>
+        <canvas id="previewCanvas" class="preview"></canvas>
+        <button id="addEditedPageBtn" type="button" class="primary full">Adicionar página</button>
+      </aside>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
